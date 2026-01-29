@@ -139,14 +139,32 @@
       chatBody.scrollTop = chatBody.scrollHeight;
     }
 
-    function getResponse(text) {
-      for (let obj of objections) {
-        if (obj.keywords.some(word => text.includes(word))) {
-          return obj.response;
-        }
+function getResponse(text) {
+  const cleanText = normalize(text);
+
+  let bestMatch = null;
+  let maxHits = 0;
+
+  for (let obj of objections) {
+    let hits = 0;
+    for (let word of obj.keywords) {
+      const cleanWord = normalize(word);
+      if (cleanText.includes(cleanWord)) {
+        hits++;
       }
-      return 'Dígale así al cliente: "Lo entiendo perfectamente. Permítame explicarle cómo este plan le da más control y tranquilidad durante todo el mes."';
     }
+    if (hits > maxHits) {
+      maxHits = hits;
+      bestMatch = obj;
+    }
+  }
+
+  if (bestMatch && maxHits > 0) {
+    return bestMatch.response;
+  }
+
+  return 'Dígale así al cliente: "Entiendo lo que me comenta. Permítame explicarle cómo este plan le da más control, más beneficios y tranquilidad todo el mes."';
+  }
   </script>
 </body>
 </html>
